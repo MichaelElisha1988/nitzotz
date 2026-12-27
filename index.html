@@ -6,51 +6,58 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="מחזירים את הניצוץ" />
-  <meta name="theme-color" content="#FAF7F2" />
+  <meta name="theme-color" content="#F3F4F8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#12142A" media="(prefers-color-scheme: dark)" />
   <title>מחזירים את הניצוץ</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23C86D51'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white'%3E✨%3C/text%3E%3C/svg%3E" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
 <header>
-  <div class="brand">✨ מחזירים את הניצוץ</div>
-  <button class="backup-btn" onclick="openBackupModal()">💾 גיבוי וסנכרון</button>
+  <div class="header-in">
+    <div class="brand">מחזירים את הניצוץ</div>
+    <button class="backup-btn" onclick="openBackupModal()"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18Z"/></svg>גיבוי וסנכרון</button>
+  </div>
 </header>
 
 <main>
   <!-- TAB 1: REMOTE / MILUIM -->
   <section id="tab-remote" class="tab-section active">
-    <div class="card hero-card">
+    <div class="hero">
       <div class="countdown-row">
         <div>
-          <div style="font-size:0.85rem; color:var(--muted);">החזרה הביתה</div>
-          <div id="countdown-text" class="countdown-num">עוד 4 ימים</div>
+          <span class="countdown-label">החזרה הביתה</span>
+          <h1 id="countdown-text" class="countdown-num"></h1>
         </div>
-        <div>
-          <label style="font-size:0.75rem; color:var(--muted); display:block;">תאריך חזרה:</label>
-          <input type="date" id="return-date" class="date-input" onchange="updateReturnDate()" />
-        </div>
+        <input type="date" id="return-date" class="date-input" aria-label="תאריך חזרה" onchange="updateReturnDate()" />
       </div>
-      <p style="margin-top:8px; margin-bottom:0;">בלי לחץ ובלי הפחדות — צעד אחד קטן ביום מהשטח כבר בונה את הקרבה לחמישי.</p>
+      <div id="bridge-path" class="bridge"></div>
+      <p id="today-text" class="today-text" style="color:inherit"></p>
+      <button id="today-btn" class="btn btn-glow" onclick="toggleToday()"></button>
+      <p class="hero-note">בלי לחץ ובלי הפחדות — צעד אחד קטן ביום מהשטח כבר בונה את הקרבה לחמישי.</p>
+    </div>
+
+    <div class="card" style="padding-block:4px">
+      <details class="more">
+        <summary>כל צעדי הגשר לחמישי</summary>
+        <div id="bridge-list"></div>
+      </details>
     </div>
 
     <div class="card">
-      <h3>🌉 גשר לחמישי (צעד יומי של 2 דקות)</h3>
-      <div id="bridge-list"></div>
-    </div>
-
-    <div class="card">
-      <h3>🏡 נחיתה רכה בחמישי</h3>
+      <h3>נחיתה רכה בחמישי</h3>
       <p>4 צעדים פשוטים בכניסה הביתה כדי לעבור חלק מ"מוד שטח" ל"מוד זוגי":</p>
       <div id="landing-list"></div>
     </div>
 
     <div class="card">
-      <h3>💬 הודעות לוואטסאפ מרחוק</h3>
+      <h3>הודעות לוואטסאפ מרחוק</h3>
       <div class="pill-row" id="remote-msg-filters">
         <button class="pill active" onclick="filterRemoteMsgs('all', this)">הכל</button>
         <button class="pill" onclick="filterRemoteMsgs('longing', this)">געגוע</button>
@@ -59,11 +66,12 @@
         <button class="pill" onclick="filterRemoteMsgs('short', this)">קצר (אין זמן)</button>
       </div>
       <div id="remote-msgs-container"></div>
+      <button id="more-msgs" class="btn btn-soft btn-block" style="margin-top:10px" onclick="toggleMoreMsgs()"></button>
     </div>
 
     <div class="card">
-      <h3>🎙️ רעיון להודעה קולית / שיחת 5 דקות</h3>
-      <div class="msg-box">
+      <h3>רעיון להודעה קולית / שיחת 5 דקות</h3>
+      <div class="msg-box bubble">
         <div id="voice-idea-text" class="msg-text"></div>
         <button class="btn btn-soft btn-sm" onclick="nextVoiceIdea()">רעיון אחר ↻</button>
       </div>
@@ -75,7 +83,7 @@
     <div class="card">
       <h2>תוכנית 4 השבועות</h2>
       <p id="plan-recommendation">בקצב רגוע: 4 משימות קטנות בכל שבוע. סמן כשביצעת.</p>
-      <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+      <div class="row-between">
         <span>התקדמות כללית</span>
         <strong id="overall-progress-text">0%</strong>
       </div>
@@ -85,7 +93,7 @@
     <div id="weeks-container"></div>
 
     <div class="card">
-      <h3>➕ הוסף משימה אישית משלך</h3>
+      <h3>הוסף משימה אישית משלך</h3>
       <input type="text" id="custom-task-input" class="input-field" placeholder="למשל: להכין לה קפה בבוקר שישי לפני שהיא קמה" />
       <button class="btn" onclick="addCustomTask()">הוסף לתוכנית</button>
       <div id="custom-tasks-list" style="margin-top:10px;"></div>
@@ -104,7 +112,7 @@
   <!-- TAB 4: TOOLKIT -->
   <section id="tab-tools" class="tab-section">
     <div class="card">
-      <h3>🃏 קלפי שיחה</h3>
+      <h3>קלפי שיחה</h3>
       <div class="pill-row">
         <button class="pill active" onclick="setCardCat('light', this)">קליל</button>
         <button class="pill" onclick="setCardCat('deep', this)">עמוק</button>
@@ -112,13 +120,13 @@
         <button class="pill" onclick="setCardCat('passion', this)">תשוקה</button>
       </div>
       <div class="msg-box">
-        <div id="card-text" class="msg-text" style="font-weight:600; font-size:1rem;"></div>
-        <button class="btn btn-soft btn-sm" onclick="nextCard()">קלף הבא ↻</button>
+        <div id="card-text" class="msg-text serif-text" aria-live="polite"></div>
+        <button class="btn btn-soft btn-block" onclick="nextCard()">קלף הבא ↻</button>
       </div>
     </div>
 
     <div class="card">
-      <h3>🌿 רעיונות לשבירת שגרה</h3>
+      <h3>רעיונות לשבירת שגרה</h3>
       <div class="pill-row">
         <button class="pill active" onclick="renderRoutine('home', this)">בבית</button>
         <button class="pill" onclick="renderRoutine('out', this)">בחוץ</button>
@@ -133,7 +141,7 @@
     <div class="card">
       <h2>יומן אישי יומי</h2>
       <p>נשמר במכשיר, ובענן רק אם מתחברים לסנכרון. דקה ביום עושה הבדל גדול.</p>
-      <label style="font-size:0.85rem; font-weight:600;">איך הרגיש החיבור היום? (1-5)</label>
+      <span class="field-label">איך הרגיש החיבור היום?</span>
       <div class="rating-row" id="rating-row">
         <button class="rate-btn" onclick="selectRating(1)">1</button>
         <button class="rate-btn" onclick="selectRating(2)">2</button>
@@ -141,9 +149,10 @@
         <button class="rate-btn" onclick="selectRating(4)">4</button>
         <button class="rate-btn" onclick="selectRating(5)">5</button>
       </div>
+      <div class="scale-ends"><span>רחוק</span><span>קרוב מאוד</span></div>
       <textarea id="journal-good" rows="2" placeholder="רגע אחד טוב שהיה היום (אפילו קטן)..."></textarea>
       <textarea id="journal-next" rows="2" placeholder="צעד קטן אחד למחר..."></textarea>
-      <button class="btn" onclick="saveJournal()">שמור רשומה</button>
+      <button class="btn btn-block" onclick="saveJournal()">שמור רשומה</button>
     </div>
 
     <div class="card">
@@ -154,11 +163,11 @@
 </main>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('remote', this)"><span class="ico">🪖</span>מרחוק</button>
-  <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico">📅</span>תוכנית</button>
-  <button class="nav-btn" onclick="switchTab('quiz', this)"><span class="ico">🧭</span>אבחון</button>
-  <button class="nav-btn" onclick="switchTab('tools', this)"><span class="ico">🧰</span>כלים</button>
-  <button class="nav-btn" onclick="switchTab('journal', this)"><span class="ico">📓</span>יומן</button>
+  <button class="nav-btn active" onclick="switchTab('remote', this)"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.500-7.500-4L21 3Z"/></svg></span>מרחוק</button>
+  <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg></span>תוכנית</button>
+  <button class="nav-btn" onclick="switchTab('quiz', this)"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5 5-2Z"/></svg></span>אבחון</button>
+  <button class="nav-btn" onclick="switchTab('tools', this)"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.500" width="12" height="15" rx="2.500"/><path d="M5 7.500 4 8a2 2 0 0 0-1 2.500l3 8.500a2 2 0 0 0 2.500 1.200l3-1"/></svg></span>כלים</button>
+  <button class="nav-btn" onclick="switchTab('journal', this)"><span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500Zm0 0V20"/></svg></span>יומן</button>
 </nav>
 
 <div id="toast" class="toast">הועתק!</div>
@@ -167,15 +176,15 @@
 <div id="backup-modal" class="modal-bg" onclick="if(event.target===this) closeBackupModal()">
   <div class="modal">
     <div id="sync-box" class="msg-box">
-      <h3>☁️ סנכרון בענן</h3>
+      <h3>סנכרון בענן</h3>
       <p id="sync-status">טוען...</p>
       <button id="sync-btn" class="btn btn-sage btn-sm" onclick="sync.toggle()">התחברות עם Google</button>
     </div>
-    <h3>💾 גיבוי ושחזור נתונים</h3>
+    <h3>גיבוי ושחזור נתונים</h3>
     <p>הנתונים נשמרים בדפדפן שלך. כאן תוכל לייצא קובץ גיבוי או לשחזר אותו.</p>
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <button class="btn" style="flex:1" onclick="exportData()">הורד גיבוי (JSON)</button>
-      <button class="btn btn-soft" style="flex:1" onclick="document.getElementById('import-file').click()">שחזר מקובץ</button>
+    <div class="two-btns">
+      <button class="btn" onclick="exportData()">הורד גיבוי (JSON)</button>
+      <button class="btn btn-soft" onclick="document.getElementById('import-file').click()">שחזר מקובץ</button>
       <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
     </div>
     <button class="backup-btn" style="width:100%" onclick="closeBackupModal()">סגור</button>

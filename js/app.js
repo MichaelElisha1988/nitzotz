@@ -31,8 +31,8 @@ function showToast(msg) {
 function switchTab(name, btn) {
   document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
   document.getElementById('tab-' + name).classList.add('active');
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -41,6 +41,27 @@ function switchTab(name, btn) {
 
 
 let voiceIdx = 0;
+
+// --- הגשר: ראשון עד חמישי ---
+const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי'];
+let pickedDay = null;
+const todayIndex = () => Math.min(new Date().getDay(), 4);
+const shownDay = () => pickedDay ?? todayIndex();
+
+function renderBridge() {
+  const sel = shownDay();
+  document.getElementById('bridge-path').innerHTML = bridgeSteps.map((s, i) => `
+    <button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${dayNames[i]}${state.checked[s.id] ? ', בוצע' : ''}">
+      <b>${state.checked[s.id] ? '✓' : i + 1}</b>${dayNames[i]}
+    </button>`).join('');
+  const step = bridgeSteps[sel];
+  document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
+  const btn = document.getElementById('today-btn');
+  btn.textContent = state.checked[step.id] ? 'בוצע ✓ (ביטול)' : 'סימון כבוצע';
+  btn.classList.toggle('done', !!state.checked[step.id]);
+}
+function pickDay(i) { pickedDay = i; renderBridge(); }
+function toggleToday() { toggleCheck(bridgeSteps[shownDay()].id); }
 
 function updateReturnDate() {
   const value = document.getElementById('return-date').value;
@@ -59,7 +80,7 @@ function renderCountdown() {
   if (diff > 1) el.textContent = `עוד ${diff} ימים`;
   else if (diff === 1) el.textContent = 'מחר בבית!';
   else if (diff === 0) el.textContent = 'היום חוזרים הביתה!';
-  else el.textContent = 'ברוך שובך הביתה 🏡';
+  else el.textContent = 'ברוך שובך הביתה';
 }
 
 function toggleCheck(id) {
@@ -77,6 +98,9 @@ function renderCheckList(containerId, items) {
   `).join('');
 }
 
+let showAllMsgs = false;
+function toggleMoreMsgs() { showAllMsgs = !showAllMsgs; renderRemoteMsgs(); }
+
 let currentRemoteFilter = 'all';
 function filterRemoteMsgs(cat, btn) {
   currentRemoteFilter = cat;
@@ -87,12 +111,15 @@ function filterRemoteMsgs(cat, btn) {
 
 function renderRemoteMsgs() {
   const list = currentRemoteFilter === 'all' ? remoteMsgs : remoteMsgs.filter(m => m.cat === currentRemoteFilter);
-  document.getElementById('remote-msgs-container').innerHTML = list.map(m => `
-    <div class="msg-box">
+  const more = document.getElementById('more-msgs');
+  more.hidden = list.length <= 3;
+  more.textContent = showAllMsgs ? 'להציג פחות' : `להציג את כל ${list.length} ההודעות`;
+  document.getElementById('remote-msgs-container').innerHTML = (showAllMsgs ? list : list.slice(0, 3)).map(m => `
+    <div class="msg-box bubble">
       <div class="msg-text">${m.text}</div>
       <div class="msg-actions">
         <button class="btn btn-soft btn-sm" onclick="copyText('${m.text.replace(/'/g, "\\'")}')">העתק</button>
-        <a class="btn btn-sage btn-sm" style="text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(m.text)}">שלח בוואטסאפ</a>
+        <a class="btn btn-sage btn-sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(m.text)}">שלח בוואטסאפ</a>
       </div>
     </div>
   `).join('');
@@ -111,32 +138,36 @@ function nextVoiceIdea() {
 
 // --- 4-WEEK PLAN ---
 
+const openWeeks = {};
 function renderWeeks() {
   let total = 0, done = 0;
-  const open = new Set([...document.querySelectorAll('#weeks-container details[open]')].map(d => d.dataset.id));
+  const open = new Set([...document.querySelectorAll('#weeks-container details[data-id][open]')].map(d => d.dataset.id));
+  const current = state.quizResult
+    || (weeksData.find(w => w.tasks.some(t => !state.checked[t.id])) || weeksData[0]).week;
   document.getElementById('weeks-container').innerHTML = weeksData.map(w => {
     const isRec = state.quizResult === w.week;
     const wDone = w.tasks.filter(t => state.checked[t.id]).length;
     total += w.tasks.length; done += wDone;
     return `
-      <div class="card" style="${isRec ? 'border-color:var(--primary); border-width:2px;' : ''}">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 style="margin:0">${w.title} ${isRec ? '⭐' : ''}</h3>
-          <span style="font-size:0.8rem; color:var(--sage); font-weight:700;">${wDone}/${w.tasks.length}</span>
-        </div>
-        ${w.tasks.map(t => `
-          <details data-id="${t.id}" ${open.has(t.id) ? 'open' : ''}>
-            <summary>
-              <input type="checkbox" ${state.checked[t.id] ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck('${t.id}')" />
-              <span class="${state.checked[t.id] ? 'done-text' : ''}">${t.title}</span>
-            </summary>
-            <div class="task-meta">
-              <div><strong>איך:</strong> ${t.how}</div>
-              <div><strong>למה זה עובד:</strong> ${t.why}</div>
-              <div><strong>טיפ קטן:</strong> ${t.tip}</div>
-            </div>
-          </details>
-        `).join('')}
+      <div class="card week ${isRec ? 'recommended' : ''}">
+        <details ${(openWeeks[w.week] ?? w.week === current) ? 'open' : ''}>
+          <summary onclick="openWeeks[${w.week}] = !this.parentElement.open">
+            <span class="week-head">${w.title}<small>${wDone} מתוך ${w.tasks.length} הושלמו${isRec ? ' · <b>מומלץ להתחיל כאן</b>' : ''}</small></span>
+          </summary>
+          ${w.tasks.map(t => `
+            <details data-id="${t.id}" ${open.has(t.id) ? 'open' : ''}>
+              <summary>
+                <input type="checkbox" aria-label="בוצע" ${state.checked[t.id] ? 'checked' : ''} onclick="event.stopPropagation(); toggleCheck('${t.id}')" />
+                <span class="${state.checked[t.id] ? 'done-text' : ''}">${t.title}</span>
+              </summary>
+              <div class="task-meta">
+                <div><strong>איך:</strong> ${t.how}</div>
+                <div><strong>למה זה עובד:</strong> ${t.why}</div>
+                <div><strong>טיפ קטן:</strong> ${t.tip}</div>
+              </div>
+            </details>
+          `).join('')}
+        </details>
       </div>
     `;
   }).join('');
@@ -150,7 +181,7 @@ function renderWeeks() {
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleCustom(${idx})" />
         <span class="${t.done ? 'done-text' : ''}">${esc(t.text)}</span>
       </label>
-      <button class="backup-btn" onclick="deleteCustom(${idx})">✕</button>
+      <button class="backup-btn" aria-label="מחיקה" onclick="deleteCustom(${idx})">✕</button>
     </div>
   `).join('');
 }
@@ -185,7 +216,7 @@ function renderQuizResult() {
     <div class="msg-box">
       <h3>הסיכום שלך מוכן 🌿</h3>
       <p>הנקודה שתיתן לכם את ההשפעה הכי טובה עכשיו היא <strong>שבוע ${n}: ${pillarNames[n]}</strong>.</p>
-      <p>סימנו לך אותו בכוכבית בלשונית התוכנית. אפשר להתחיל משם בצעד אחד קטן.</p>
+      <p>סימנו לך אותו בלשונית התוכנית. אפשר להתחיל משם בצעד אחד קטן.</p>
       <button class="btn" onclick="switchTab('plan', document.querySelectorAll('.nav-btn')[1])">עבור לתוכנית</button>
       <button class="btn btn-soft" onclick="restartQuiz()">מלא שוב</button>
     </div>
@@ -203,10 +234,10 @@ function renderQuiz() {
   }
   const cur = quizQuestions[step];
   area.innerHTML = `
-    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">שאלה ${step + 1} מתוך ${quizQuestions.length}</div>
+    <div style="font-size:0.9rem; color:var(--muted);">שאלה ${step + 1} מתוך ${quizQuestions.length}</div>
     <div class="progress-bar"><div class="progress-fill" style="width:${(step / quizQuestions.length) * 100}%"></div></div>
-    <div style="font-weight:600; font-size:1rem; margin:14px 0;">${cur.q}</div>
-    <div style="display:flex; flex-direction:column; gap:8px;">
+    <div class="question">${cur.q}</div>
+    <div class="answers">
       <button class="btn btn-soft" onclick="answerQuiz(1)">כמעט ולא (1)</button>
       <button class="btn btn-soft" onclick="answerQuiz(2)">לפעמים (2)</button>
       <button class="btn btn-soft" onclick="answerQuiz(3)">בדרך כלל (3)</button>
@@ -334,6 +365,7 @@ function importData(e) {
 
 function renderAll() {
   renderCountdown();
+  renderBridge();
   renderCheckList('bridge-list', bridgeSteps);
   renderCheckList('landing-list', landingSteps);
   renderRemoteMsgs();
@@ -352,7 +384,7 @@ renderAll();
 
 // כשחוזרים לאפליקציה אחרי יום או שבוע, הספירה והצ'קליסטים מתעדכנים
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) { rollWeek(); renderAll(); }
+  if (!document.hidden) { pickedDay = null; rollWeek(); renderAll(); }
 });
 
 sync.init();
