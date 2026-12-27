@@ -15,14 +15,14 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" />
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
 
 <header>
   <div class="header-in">
     <div class="brand">מחזירים את הניצוץ</div>
-    <button class="backup-btn" onclick="openBackupModal()"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18Z"/></svg>גיבוי וסנכרון</button>
+    <button class="backup-btn" onclick="openBackupModal()"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18Z"/></svg>הגדרות</button>
   </div>
 </header>
 
@@ -32,7 +32,7 @@
     <div class="hero">
       <div class="countdown-row">
         <div>
-          <span class="countdown-label">החזרה הביתה</span>
+          <span id="hero-label" class="countdown-label">החזרה הביתה</span>
           <h1 id="countdown-text" class="countdown-num"></h1>
         </div>
         <input type="date" id="return-date" class="date-input" aria-label="תאריך חזרה" onchange="updateReturnDate()" />
@@ -40,29 +40,29 @@
       <div id="bridge-path" class="bridge"></div>
       <p id="today-text" class="today-text" style="color:inherit"></p>
       <button id="today-btn" class="btn btn-glow" onclick="toggleToday()"></button>
-      <p class="hero-note">בלי לחץ ובלי הפחדות — צעד אחד קטן ביום מהשטח כבר בונה את הקרבה לחמישי.</p>
+      <p id="hero-note" class="hero-note">בלי לחץ ובלי הפחדות — צעד אחד קטן ביום מהשטח כבר בונה את הקרבה לחמישי.</p>
     </div>
 
     <div class="card" style="padding-block:4px">
       <details class="more">
-        <summary>כל צעדי הגשר לחמישי</summary>
+        <summary id="bridge-summary">כל צעדי הגשר לחמישי</summary>
         <div id="bridge-list"></div>
       </details>
     </div>
 
     <div class="card">
-      <h3>נחיתה רכה בחמישי</h3>
-      <p>4 צעדים פשוטים בכניסה הביתה כדי לעבור חלק מ"מוד שטח" ל"מוד זוגי":</p>
+      <h3 id="landing-title">נחיתה רכה בחמישי</h3>
+      <p id="landing-sub">4 צעדים פשוטים בכניסה הביתה כדי לעבור חלק מ"מוד שטח" ל"מוד זוגי":</p>
       <div id="landing-list"></div>
     </div>
 
     <div class="card">
-      <h3>הודעות לוואטסאפ מרחוק</h3>
+      <h3 id="msgs-title">הודעות לוואטסאפ מרחוק</h3>
       <div class="pill-row" id="remote-msg-filters">
         <button class="pill active" onclick="filterRemoteMsgs('all', this)">הכל</button>
         <button class="pill" onclick="filterRemoteMsgs('longing', this)">געגוע</button>
         <button class="pill" onclick="filterRemoteMsgs('appreciation', this)">הערכה</button>
-        <button class="pill" onclick="filterRemoteMsgs('thursday', this)">ציפייה לחמישי</button>
+        <button class="pill" data-thursday onclick="filterRemoteMsgs('thursday', this)">ציפייה לחמישי</button>
         <button class="pill" onclick="filterRemoteMsgs('short', this)">קצר (אין זמן)</button>
       </div>
       <div id="remote-msgs-container"></div>
@@ -163,7 +163,7 @@
 </main>
 
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('remote', this)"><span class="ico"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.500-7.500-4L21 3Z"/></svg></span>מרחוק</button>
+  <button class="nav-btn active" onclick="switchTab('remote', this)"><span class="ico"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.500-7.500-4L21 3Z"/></svg></span><span id="tab1-label">מרחוק</span></button>
   <button class="nav-btn" onclick="switchTab('plan', this)"><span class="ico"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg></span>תוכנית</button>
   <button class="nav-btn" onclick="switchTab('quiz', this)"><span class="ico"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5 5-2Z"/></svg></span>אבחון</button>
   <button class="nav-btn" onclick="switchTab('tools', this)"><span class="ico"><svg class="i" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3.500" width="12" height="15" rx="2.500"/><path d="M5 7.500 4 8a2 2 0 0 0-1 2.500l3 8.500a2 2 0 0 0 2.500 1.200l3-1"/></svg></span>כלים</button>
@@ -180,6 +180,22 @@
       <p id="sync-status">טוען...</p>
       <button id="sync-btn" class="btn btn-sage btn-sm" onclick="sync.toggle()">התחברות עם Google</button>
     </div>
+    <h3>המצב שלכם</h3>
+    <div class="two-btns">
+      <button class="pill" data-mode="away" onclick="setMode('away')">מרחוק</button>
+      <button class="pill" data-mode="home" onclick="setMode('home')">יחד בבית</button>
+    </div>
+    <h3>תזכורת יומית</h3>
+    <p>מוסיפה ליומן הטלפון אירוע יומי בשם "רגע קטן להיום". מוחקים אותו מהיומן.</p>
+    <div class="two-btns">
+      <input type="time" id="reminder-time" class="input-field" style="margin:0" value="20:00" aria-label="שעת התזכורת" />
+      <button class="btn btn-soft" onclick="addCalendarReminder()">הוספה ליומן</button>
+    </div>
+    <h3>נעילה בקוד</h3>
+    <div class="two-btns">
+      <input type="password" id="pin-new" class="input-field" style="margin:0" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 ספרות" aria-label="קוד חדש" />
+      <button id="pin-btn" class="btn btn-soft" onclick="togglePin()"></button>
+    </div>
     <h3>גיבוי ושחזור נתונים</h3>
     <p>הנתונים נשמרים בדפדפן שלך. כאן תוכל לייצא קובץ גיבוי או לשחזר אותו.</p>
     <div class="two-btns">
@@ -187,14 +203,33 @@
       <button class="btn btn-soft" onclick="document.getElementById('import-file').click()">שחזר מקובץ</button>
       <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
     </div>
+    <p><a href="privacy.html">מדיניות פרטיות</a></p>
+    <button class="backup-btn" style="width:100%; margin-bottom:12px" onclick="deleteAllData()">מחיקת כל הנתונים</button>
     <button class="backup-btn" style="width:100%" onclick="closeBackupModal()">סגור</button>
   </div>
 </div>
 
-<script src="js/content.js?v=5"></script>
-<script src="js/storage.js?v=5"></script>
-<script src="js/firebase-config.js?v=5"></script>
-<script src="js/sync.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<div id="welcome" class="modal-bg">
+  <div class="modal">
+    <h2>ברוך הבא</h2>
+    <p>כמה צעדים קטנים ביום, בלי לחץ. איפה אתם עכשיו? אפשר לשנות בהגדרות.</p>
+    <button class="btn btn-block" onclick="finishOnboarding('away')">אני מרחוק (מילואים, משמרות, נסיעה)</button>
+    <button class="btn btn-soft btn-block" style="margin-top:8px" onclick="finishOnboarding('home')">אנחנו יחד בבית</button>
+    <p style="margin:12px 0 0">הנתונים נשמרים במכשיר. <a href="privacy.html">פרטיות</a></p>
+  </div>
+</div>
+
+<div id="lock">
+  <h2>האפליקציה נעולה</h2>
+  <input type="password" id="lock-input" class="input-field" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="קוד" oninput="tryUnlock()" />
+  <button class="backup-btn" onclick="forgotPin()">שכחתי את הקוד</button>
+</div>
+
+<script src="js/content.js?v=6"></script>
+<script src="js/storage.js?v=6"></script>
+<script src="js/firebase-config.js?v=6"></script>
+<script src="js/sync.js?v=6"></script>
+<script src="js/extras.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

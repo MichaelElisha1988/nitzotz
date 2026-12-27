@@ -2,6 +2,6 @@
 import { cpSync, rmSync, mkdirSync } from 'node:fs';
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www');
-for (const f of ['index.html', 'css', 'js', 'icons', 'manifest.webmanifest']) {
+for (const f of ['index.html', 'privacy.html', 'css', 'js', 'icons', 'manifest.webmanifest']) {
   cpSync(f, `www/${f}`, { recursive: true });
 }

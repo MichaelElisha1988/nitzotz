@@ -25,6 +25,7 @@ function normalizeState(raw) {
   s.customTasks = Array.isArray(s.customTasks) ? s.customTasks.filter(t => isObject(t) && typeof t.text === 'string') : [];
   s.journal = Array.isArray(s.journal) ? s.journal.filter(isObject) : [];
   if (![1, 2, 3, 4].includes(s.quizResult)) s.quizResult = null;
+  if (s.mode !== 'away' && s.mode !== 'home') delete s.mode;
   return s;
 }
 

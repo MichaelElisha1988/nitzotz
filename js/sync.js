@@ -82,6 +82,7 @@ const sync = (() => {
   }
 
   function apply(next) {
+    if (!next.mode && state.mode) next.mode = state.mode;
     state = next;
     store.save(state);
     rollWeek();
@@ -108,8 +109,27 @@ const sync = (() => {
     }
   }
 
+  const signOut = async () => { if (fb && user) await fb.auth.signOut(fb.a); };
+  // יש עותק בענן אבל אין כרגע חיבור לחשבון
+  const needsSignIn = () => !!linkedUid() && !user;
+
+  async function deleteCloud() {
+    if (!user) return true;
+    if (!navigator.onLine) return false;
+    const current = user;
+    if (unsubscribe) unsubscribe();
+    unsubscribe = null;
+    ready = false;
+    clearTimeout(timer);
+    try { await fb.db.deleteDoc(fb.db.doc(fb.d, 'users', current.uid)); }
+    catch { onUser(current); return false; }
+    // מחיקת החשבון עצמו דורשת התחברות טרייה; אם לא, מתנתקים
+    try { await fb.auth.deleteUser(current); } catch { await fb.auth.signOut(fb.a); }
+    return true;
+  }
+
   window.addEventListener('online', init);
-  return { init, push, toggle };
+  return { init, push, toggle, signOut, needsSignIn, deleteCloud };
 })();
 
 // מיזוג חד-פעמי בין המכשיר לענן
@@ -126,6 +146,7 @@ function mergeStates(local, remote) {
     checked,
     journal: union(local.journal, remote.journal, e => JSON.stringify(e)).sort((a, b) => time(b).localeCompare(time(a))),
     customTasks: union(local.customTasks, remote.customTasks, t => t.text),
+    mode: remote.mode || local.mode,
     quizResult: local.quizResult || remote.quizResult,
     quizAnswers: local.quizResult ? local.quizAnswers : remote.quizAnswers
   });

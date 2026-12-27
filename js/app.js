@@ -11,7 +11,7 @@ function rollWeek() {
   const week = currentWeekStart();
   if (state.weekStart === week) return;
   if (state.weekStart) {
-    [...bridgeSteps, ...landingSteps].forEach(i => delete state.checked[i.id]);
+    [...bridgeSteps, ...landingSteps, ...homeBridgeSteps, ...homeLandingSteps].forEach(i => delete state.checked[i.id]);
   }
   if (state.returnDate < week) state.returnDate = nextThursday();
   state.weekStart = week;
@@ -50,18 +50,18 @@ const shownDay = () => pickedDay ?? todayIndex();
 
 function renderBridge() {
   const sel = shownDay();
-  document.getElementById('bridge-path').innerHTML = bridgeSteps.map((s, i) => `
+  document.getElementById('bridge-path').innerHTML = bridgeNow().map((s, i) => `
     <button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${dayNames[i]}${state.checked[s.id] ? ', בוצע' : ''}">
       <b>${state.checked[s.id] ? '✓' : i + 1}</b>${dayNames[i]}
     </button>`).join('');
-  const step = bridgeSteps[sel];
+  const step = bridgeNow()[sel];
   document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
   const btn = document.getElementById('today-btn');
   btn.textContent = state.checked[step.id] ? 'בוצע ✓ (ביטול)' : 'סימון כבוצע';
   btn.classList.toggle('done', !!state.checked[step.id]);
 }
 function pickDay(i) { pickedDay = i; renderBridge(); }
-function toggleToday() { toggleCheck(bridgeSteps[shownDay()].id); }
+function toggleToday() { toggleCheck(bridgeNow()[shownDay()].id); }
 
 function updateReturnDate() {
   const value = document.getElementById('return-date').value;
@@ -77,6 +77,7 @@ function renderCountdown() {
   const target = new Date(state.returnDate + 'T00:00:00');
   const diff = Math.round((target - now) / (1000 * 60 * 60 * 24));
   const el = document.getElementById('countdown-text');
+  if (isHome()) { el.textContent = 'צעד קטן להיום'; return; }
   if (diff > 1) el.textContent = `עוד ${diff} ימים`;
   else if (diff === 1) el.textContent = 'מחר בבית!';
   else if (diff === 0) el.textContent = 'היום חוזרים הביתה!';
@@ -110,7 +111,7 @@ function filterRemoteMsgs(cat, btn) {
 }
 
 function renderRemoteMsgs() {
-  const list = currentRemoteFilter === 'all' ? remoteMsgs : remoteMsgs.filter(m => m.cat === currentRemoteFilter);
+  const list = currentRemoteFilter === 'all' ? msgsNow() : msgsNow().filter(m => m.cat === currentRemoteFilter);
   const more = document.getElementById('more-msgs');
   more.hidden = list.length <= 3;
   more.textContent = showAllMsgs ? 'להציג פחות' : `להציג את כל ${list.length} ההודעות`;
@@ -132,8 +133,8 @@ function copyText(txt) {
 }
 
 function nextVoiceIdea() {
-  voiceIdx = (voiceIdx + 1) % voiceIdeas.length;
-  document.getElementById('voice-idea-text').textContent = voiceIdeas[voiceIdx];
+  voiceIdx = (voiceIdx + 1) % voiceNow().length;
+  document.getElementById('voice-idea-text').textContent = voiceNow()[voiceIdx];
 }
 
 // --- 4-WEEK PLAN ---
@@ -334,7 +335,7 @@ function deleteJournal(i) {
 // --- BACKUP / RESTORE ---
 function openBackupModal() { document.getElementById('backup-modal').classList.add('open'); }
 function closeBackupModal() { document.getElementById('backup-modal').classList.remove('open'); }
-function downloadBackup(file) {
+function downloadFile(file) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
   a.download = file.name;
@@ -342,14 +343,13 @@ function downloadBackup(file) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast('קובץ גיבוי ירד!');
 }
 function exportData() {
   const file = new File([JSON.stringify(state, null, 2)], 'spark-backup.json', { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file] }).catch(err => { if (err.name !== 'AbortError') downloadBackup(file); });
+    navigator.share({ files: [file] }).catch(err => { if (err.name !== 'AbortError') downloadFile(file); });
   } else {
-    downloadBackup(file);
+    downloadFile(file);
   }
 }
 function importData(e) {
@@ -375,17 +375,17 @@ function importData(e) {
 }
 
 function renderAll() {
+  applyMode();
   renderCountdown();
   renderBridge();
-  renderCheckList('bridge-list', bridgeSteps);
-  renderCheckList('landing-list', landingSteps);
+  renderCheckList('bridge-list', bridgeNow());
+  renderCheckList('landing-list', landingNow());
   renderRemoteMsgs();
   renderWeeks();
   renderJournal();
 }
 
 // INIT
-document.getElementById('voice-idea-text').textContent = voiceIdeas[0];
 document.getElementById('card-text').textContent = cards.light[0];
 renderRoutine('home');
 selectRating(3);
@@ -399,6 +399,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 sync.init();
+startExtras();
 
 // עבודה בלי אינטרנט (באתר בלבד; באפליקציה המקורית הקבצים כבר בתוכה)
 if ('serviceWorker' in navigator && !window.Capacitor) {
