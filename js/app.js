@@ -212,13 +212,26 @@ function weakestPillar(answers) {
 
 function renderQuizResult() {
   const n = state.quizResult;
+  const answers = state.quizAnswers;
+  let personal = '';
+  if (Array.isArray(answers) && answers.length === quizQuestions.length) {
+    const rows = quizQuestions.map((q, i) => ({ ...q, v: answers[i] }));
+    const best = rows.reduce((x, y) => (y.v > x.v ? y : x));
+    // קודם מהתחום המומלץ, מהתשובה הנמוכה ביותר
+    const focus = rows.filter(q => q.pillar === n).reduce((x, y) => (y.v < x.v ? y : x));
+    personal = `
+      ${best.v >= 3 ? `<p><strong>מה שכבר עובד אצלכם:</strong> ${best.good}. על זה אפשר לבנות.</p>` : '<p>נראה שזו תקופה לא פשוטה. עצם זה שעצרת לענות בכנות הוא כבר צעד.</p>'}
+      ${focus.v < 4 ? `<p><strong>ענית:</strong> "${focus.a[focus.v - 1]}"</p>
+      <p><strong>צעד קטן להשבוע:</strong> ${focus.step}</p>` : ''}
+      ${answers.filter(v => v === 1).length >= 4 ? '<p>כשהרבה דברים כבדים יחד, ייעוץ זוגי יכול לעזור מאוד. זה צעד טוב, לא כישלון.</p>' : ''}`;
+  }
   document.getElementById('quiz-area').innerHTML = `
     <div class="msg-box">
-      <h3>הסיכום שלך מוכן 🌿</h3>
-      <p>הנקודה שתיתן לכם את ההשפעה הכי טובה עכשיו היא <strong>שבוע ${n}: ${pillarNames[n]}</strong>.</p>
-      <p>סימנו לך אותו בלשונית התוכנית. אפשר להתחיל משם בצעד אחד קטן.</p>
-      <button class="btn" onclick="switchTab('plan', document.querySelectorAll('.nav-btn')[1])">עבור לתוכנית</button>
-      <button class="btn btn-soft" onclick="restartQuiz()">מלא שוב</button>
+      <h3>הסיכום שלך מוכן</h3>
+      ${personal}
+      <p>כדאי להתחיל מ<strong>שבוע ${n}: ${pillarNames[n]}</strong>. הוא מסומן בלשונית התוכנית.</p>
+      <button class="btn btn-block" onclick="switchTab('plan', document.querySelectorAll('.nav-btn')[1])">עבור לתוכנית</button>
+      <button class="btn btn-soft btn-block" style="margin-top:8px" onclick="restartQuiz()">מלא שוב</button>
     </div>
   `;
 }
@@ -228,6 +241,7 @@ function renderQuiz() {
   const step = quizAnswers.length;
   if (step >= quizQuestions.length) {
     state.quizResult = weakestPillar(quizAnswers);
+    state.quizAnswers = [...quizAnswers];
     saveState();
     renderWeeks();
     return renderQuizResult();
@@ -238,10 +252,7 @@ function renderQuiz() {
     <div class="progress-bar"><div class="progress-fill" style="width:${(step / quizQuestions.length) * 100}%"></div></div>
     <div class="question">${cur.q}</div>
     <div class="answers">
-      <button class="btn btn-soft" onclick="answerQuiz(1)">כמעט ולא (1)</button>
-      <button class="btn btn-soft" onclick="answerQuiz(2)">לפעמים (2)</button>
-      <button class="btn btn-soft" onclick="answerQuiz(3)">בדרך כלל (3)</button>
-      <button class="btn btn-soft" onclick="answerQuiz(4)">לגמרי כן (4)</button>
+      ${cur.a.map((text, i) => `<button class="answer" onclick="answerQuiz(${i + 1})">${text}</button>`).join('')}
       ${step ? '<button class="backup-btn" onclick="quizBack()">לשאלה הקודמת</button>' : ''}
     </div>
   `;

@@ -1,6 +1,6 @@
 // רשת קודם, ומטמון כשאין אינטרנט, כך שעדכונים מגיעים מיד
-const CACHE = 'nitzotz-v4';
-const FILES = ['./', 'index.html', 'css/style.css?v=4', 'js/content.js?v=4', 'js/storage.js?v=4', 'js/firebase-config.js?v=4', 'js/sync.js?v=4', 'js/app.js?v=4',
+const CACHE = 'nitzotz-v5';
+const FILES = ['./', 'index.html', 'css/style.css?v=5', 'js/content.js?v=5', 'js/storage.js?v=5', 'js/firebase-config.js?v=5', 'js/sync.js?v=5', 'js/app.js?v=5',
   'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

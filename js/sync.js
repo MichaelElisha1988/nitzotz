@@ -126,6 +126,7 @@ function mergeStates(local, remote) {
     checked,
     journal: union(local.journal, remote.journal, e => JSON.stringify(e)).sort((a, b) => time(b).localeCompare(time(a))),
     customTasks: union(local.customTasks, remote.customTasks, t => t.text),
-    quizResult: local.quizResult || remote.quizResult
+    quizResult: local.quizResult || remote.quizResult,
+    quizAnswers: local.quizResult ? local.quizAnswers : remote.quizAnswers
   });
 }
