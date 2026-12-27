@@ -7,6 +7,7 @@
 - `js/content.js` - כל התוכן
 - `js/storage.js` - שמירה (כאן ייכנס Firebase)
 - `js/app.js` - לוגיקה
+- `js/sync.js`, `js/firebase-config.js`, `firestore.rules` - סנכרון
 - `sw.js`, `manifest.webmanifest`, `icons/` - מסך הבית ועבודה בלי אינטרנט
 
 ## בניית אפליקציה (על מחשב, Node 22+)
@@ -22,5 +23,5 @@ npx cap open android
 
 ## הצעדים הבאים
 1. תזכורות מקומיות עדינות (`@capacitor/local-notifications`), כבויות כברירת מחדל.
-2. Firebase: פרויקט, התחברות, Firestore עם הרשאות שכל משתמש רואה רק את שלו, והעברת הנתונים הקיימים.
+2. להתחברות Google בתוך Capacitor צריך תוסף נייטיב (כרגע הסנכרון מוסתר שם).
 3. לבדוק באפליקציה המקורית: גיבוי/שחזור וכפתורי וואטסאפ.

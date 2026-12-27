@@ -1,7 +1,9 @@
 let state = store.load();
 
 function saveState() {
+  state.updatedAt = Date.now();
   if (!store.save(state)) showToast('לא הצלחנו לשמור במכשיר');
+  sync.push();
 }
 
 // בתחילת כל שבוע הצ'קליסטים של "גשר לחמישי" ו"נחיתה רכה" מתאפסים
@@ -13,7 +15,7 @@ function rollWeek() {
   }
   if (state.returnDate < week) state.returnDate = nextThursday();
   state.weekStart = week;
-  saveState();
+  store.save(state);
 }
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -352,6 +354,8 @@ renderAll();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) { rollWeek(); renderAll(); }
 });
+
+sync.init();
 
 // עבודה בלי אינטרנט (באתר בלבד; באפליקציה המקורית הקבצים כבר בתוכה)
 if ('serviceWorker' in navigator && !window.Capacitor) {
