@@ -120,3 +120,20 @@ function startExtras() {
   renderLockSetting();
   if (!state.mode) document.getElementById('welcome').classList.add('open');
 }
+
+// ניצוץ קטן כשמסמנים שמשהו בוצע
+let lastTap = null;
+addEventListener('pointerdown', e => { lastTap = { x: e.clientX, y: e.clientY }; }, true);
+function sparkBurst() {
+  if (!lastTap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement('i');
+    s.className = 'spark';
+    s.style.left = lastTap.x + 'px';
+    s.style.top = lastTap.y + 'px';
+    document.body.appendChild(s);
+    const a = (i / 14) * Math.PI * 2, d = 40 + Math.random() * 46;
+    s.animate([{ transform: 'scale(1.6)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) scale(.2) rotate(120deg)`, opacity: 0 }],
+      { duration: 650, easing: 'cubic-bezier(.15,.7,.3,1)' }).onfinish = () => s.remove();
+  }
+}

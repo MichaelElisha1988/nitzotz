@@ -52,7 +52,7 @@ function renderBridge() {
   const sel = shownDay();
   document.getElementById('bridge-path').innerHTML = bridgeNow().map((s, i) => `
     <button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${dayNames[i]}${state.checked[s.id] ? ', בוצע' : ''}">
-      <b>${state.checked[s.id] ? '✓' : i + 1}</b>${dayNames[i]}
+      <b>${state.checked[s.id] ? '✓' : i === 4 && !isHome() ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4v-9Zm6 9v-5h4v5"/></svg>' : i + 1}</b>${dayNames[i]}
     </button>`).join('');
   const step = bridgeNow()[sel];
   document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
@@ -86,6 +86,7 @@ function renderCountdown() {
 
 function toggleCheck(id) {
   state.checked[id] = !state.checked[id];
+  if (state.checked[id]) sparkBurst();
   saveState();
   renderAll();
 }
