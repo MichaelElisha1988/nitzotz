@@ -28,6 +28,9 @@ function normalizeState(raw) {
   if (!isObject(s.checked)) s.checked = {};
   s.customTasks = Array.isArray(s.customTasks) ? s.customTasks.filter(t => isObject(t) && typeof t.text === 'string') : [];
   s.journal = Array.isArray(s.journal) ? s.journal.filter(isObject) : [];
+  if (!isObject(s.noPhone)) s.noPhone = {};
+  for (const k of ['likes', 'favs', 'myMsgs']) s[k] = Array.isArray(s[k]) ? s[k].filter(t => typeof t === 'string') : [];
+  s.dates = Array.isArray(s.dates) ? s.dates.filter(d => isObject(d) && typeof d.name === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date)) : [];
   if (![1, 2, 3, 4].includes(s.quizResult)) s.quizResult = null;
   if (s.mode !== 'away' && s.mode !== 'home') delete s.mode;
   return s;

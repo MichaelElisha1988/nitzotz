@@ -144,6 +144,11 @@ function mergeStates(local, remote) {
   return normalizeState({
     ...remote,
     checked,
+    noPhone: { ...remote.noPhone, ...local.noPhone },
+    likes: union(local.likes, remote.likes, t => t),
+    favs: union(local.favs, remote.favs, t => t),
+    myMsgs: union(local.myMsgs, remote.myMsgs, t => t),
+    dates: union(local.dates, remote.dates, d => d.name + d.date),
     journal: union(local.journal, remote.journal, e => JSON.stringify(e)).sort((a, b) => time(b).localeCompare(time(a))),
     customTasks: union(local.customTasks, remote.customTasks, t => t.text),
     mode: remote.mode || local.mode,

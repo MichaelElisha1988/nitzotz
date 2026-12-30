@@ -232,3 +232,15 @@ details[open] > :not(summary) { animation: rise .25s ease; }
 .bridge.scroll .stop { flex: 0 0 20%; top: 0; scroll-snap-align: center; }
 .bridge.scroll .stop::before { content: ''; position: absolute; top: 22px; right: calc(50% + 26px); width: calc(100% - 52px); height: 2px; background: rgba(255, 201, 163, .45); }
 .bridge.scroll .stop:last-child::before { display: none; }
+/* פיצ'רים */
+.link-btn { display: block; margin: 10px auto 0; background: none; border: 0; min-height: 40px; color: var(--night-muted); text-decoration: underline; font-size: .9rem; cursor: pointer; }
+.item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.item small { display: block; color: var(--muted); }
+.item:last-child { border-bottom: 0; }
+.msg-actions { flex-wrap: wrap; }
+.msg-actions > .fav { flex: 0 0 48px; font-size: 1.2rem; }
+.sky { border-radius: 20px; background: linear-gradient(172deg, #241A3F, #4B2A5C 60%, #8E3F62); }
+.sky svg { display: block; width: 100%; fill: #FFC9A3; filter: drop-shadow(0 0 3px rgba(255, 201, 163, .9)); }
+.chart { display: flex; align-items: flex-end; gap: 6px; height: 110px; }
+.chart i { flex: 1; max-width: 28px; border-radius: 8px 8px 3px 3px; background: linear-gradient(var(--primary), var(--glow)); }
+.timer { font-family: var(--serif); font-size: 3.4rem; text-align: center; font-variant-numeric: tabular-nums; margin-bottom: 8px; }

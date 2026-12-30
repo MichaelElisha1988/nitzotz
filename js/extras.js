@@ -22,6 +22,7 @@ function tripSteps() {
     else if (i === n - 2) text = tripBefore;
     else if (i % 7 === 0) text = tripWeekly[week++ % tripWeekly.length];
     else text = tripMiddle[middle++ % tripMiddle.length];
+    if (state.noPhone[date]) text = noPhoneText;
     return { id: 't:' + date, date, text: `${weekdayName(date)} ${shortDate(date)}: ${text}` };
   });
 }

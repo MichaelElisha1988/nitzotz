@@ -72,6 +72,7 @@ function renderBridge() {
   const btn = document.getElementById('today-btn');
   btn.textContent = state.checked[step.id] ? 'בוצע ✓ (ביטול)' : 'סימון כבוצע';
   btn.classList.toggle('done', !!state.checked[step.id]);
+  renderFeatures();
 }
 // גוללים את רצועת הימים כך שהיום הנבחר באמצע, בלי להזיז את העמוד
 function centerStop(path) {
@@ -135,6 +136,8 @@ function renderRemoteMsgs() {
       <div class="msg-actions">
         <button class="btn btn-soft btn-sm" onclick="copyText('${tripText(m.text).replace(/'/g, "\\'")}')">העתק</button>
         <a class="btn btn-sage btn-sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(tripText(m.text))}">שלח בוואטסאפ</a>
+        <button class="btn btn-soft btn-sm" data-text="${esc(tripText(m.text))}" onclick="shareCard(this.dataset.text)">כתמונה</button>
+        <button class="btn btn-soft btn-sm fav" data-text="${esc(tripText(m.text))}" aria-pressed="${state.favs.includes(tripText(m.text))}" aria-label="מועדפת" onclick="toggleFav(this.dataset.text)">${state.favs.includes(tripText(m.text)) ? '♥' : '♡'}</button>
       </div>
     </div>
   `).join('');
@@ -223,6 +226,8 @@ function weakestPillar(answers) {
     return vals.reduce((a, b) => a + b, 0) / vals.length;
   };
   return [1, 2, 3, 4].reduce((min, p) => (avg(p) < avg(min) ? p : min), 1);
+  renderFeatures();
+  renderFeatures();
 }
 
 function renderQuizResult() {
@@ -322,6 +327,7 @@ function saveJournal() {
   saveState();
   renderJournal();
   showToast('נשמר ביומן!');
+  renderFeatures();
 }
 function renderJournal() {
   const el = document.getElementById('journal-entries');
@@ -344,6 +350,7 @@ function deleteJournal(i) {
   state.journal.splice(i, 1);
   saveState();
   renderJournal();
+  renderFeatures();
 }
 
 // --- BACKUP / RESTORE ---
@@ -397,6 +404,7 @@ function renderAll() {
   renderRemoteMsgs();
   renderWeeks();
   renderJournal();
+  renderFeatures();
 }
 
 // INIT
