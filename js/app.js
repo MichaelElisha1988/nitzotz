@@ -65,7 +65,9 @@ function renderBridge() {
     const mark = state.checked[s.id] ? '✓' : s.date && i === steps.length - 1 ? houseIcon : i + 1;
     return `<button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${name}${state.checked[s.id] ? ', בוצע' : ''}"><b>${mark}</b>${name}${s.date ? `<small>${shortDate(s.date)}</small>` : ''}</button>`;
   }).join('');
-  if (steps.length > 5) centerStop(path);
+  path.onscroll = steps.length > 5 ? () => bendArch(path) : null;
+  if (steps.length > 5) { centerStop(path); bendArch(path); }
+  else path.scrollLeft = 0;
   const step = steps[sel];
   document.getElementById('trip-info').textContent = `יום ${sel + 1} מתוך ${steps.length} · ${steps.filter(s => state.checked[s.id]).length} בוצעו`;
   document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
@@ -80,6 +82,16 @@ function centerStop(path) {
   if (!stop) return;
   const a = stop.getBoundingClientRect(), b = path.getBoundingClientRect();
   path.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
+}
+// כל יום יורד לפי המרחק שלו מאמצע המסך, כדי לשבת על הקשת
+function bendArch(path) {
+  const box = path.getBoundingClientRect();
+  if (!box.width) return;
+  for (const stop of path.children) {
+    const r = stop.getBoundingClientRect();
+    const x = (r.left + r.width / 2 - box.left) / box.width;
+    stop.style.setProperty('--lift', `${30 * Math.min(((x - .5) / .4) ** 2, 1.6)}px`);
+  }
 }
 function pickDay(i) { pickedDay = i; renderBridge(); }
 function toggleToday() { toggleCheck(bridgeNow()[shownDay()].id); }

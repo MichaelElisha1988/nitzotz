@@ -226,12 +226,12 @@ details[open] > :not(summary) { animation: rise .25s ease; }
 .trip-dates .date-input { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; height: 44px; text-align: center; }
 .date-input::-webkit-date-and-time-value { margin: 0; text-align: center; }
 
-/* יותר מ-5 ימים: גוללים מהיום הראשון ועד הבית */
-.bridge.scroll { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 8px -18px 12px; padding: 16px 0 6px; overscroll-behavior-x: contain; }
+/* יותר מ-5 ימים: הקשת נשארת במקום והימים גולשים לאורכה */
+.bridge.scroll { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 8px -18px 8px; padding: 16px 0 40px; overscroll-behavior-x: contain;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 90' preserveAspectRatio='none'%3E%3Cpath d='M0 85.9Q50 -7.9 100 85.9' fill='none' stroke='%23FFC9A3' stroke-opacity='.55' stroke-width='2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 90px no-repeat; }
 .bridge.scroll::before, .bridge.scroll::-webkit-scrollbar { display: none; }
-.bridge.scroll .stop { flex: 0 0 20%; top: 0; scroll-snap-align: center; }
-.bridge.scroll .stop::before { content: ''; position: absolute; top: 22px; right: calc(50% + 26px); width: calc(100% - 52px); height: 2px; background: rgba(255, 201, 163, .45); }
-.bridge.scroll .stop:last-child::before { display: none; }
+.bridge.scroll .stop { flex: 0 0 20%; top: 0; scroll-snap-align: center; transform: translateY(var(--lift, 0px)); }
+
 /* פיצ'רים */
 .link-btn { display: block; margin: 10px auto 0; background: none; border: 0; min-height: 40px; color: var(--night-muted); text-decoration: underline; font-size: .9rem; cursor: pointer; }
 .item { padding: 10px 0; border-bottom: 1px solid var(--border); }
