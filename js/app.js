@@ -33,6 +33,7 @@ function switchTab(name, btn) {
   document.getElementById('tab-' + name).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.removeAttribute('aria-current'); });
   if (btn) { btn.classList.add('active'); btn.setAttribute('aria-current', 'page'); }
+  if (name === 'remote') renderBridge();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -55,24 +56,29 @@ const houseIcon = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d
 function renderBridge() {
   const steps = bridgeNow();
   const sel = shownDay();
-  // מציגים עד 5 ימים סביב היום שנבחר
-  const first = Math.max(0, Math.min(sel - 2, steps.length - 5));
-  const shown = steps.slice(first, first + 5);
   const path = document.getElementById('bridge-path');
-  path.classList.toggle('short', shown.length < 5);
-  path.style.gridTemplateColumns = `repeat(${shown.length}, 1fr)`;
-  path.innerHTML = shown.map((s, k) => {
-    const i = first + k;
+  path.classList.toggle('short', steps.length < 5);
+  path.classList.toggle('scroll', steps.length > 5);
+  path.style.gridTemplateColumns = steps.length > 5 ? '' : `repeat(${steps.length}, 1fr)`;
+  path.innerHTML = steps.map((s, i) => {
     const name = s.date ? weekdayName(s.date) : dayNames[i];
     const mark = state.checked[s.id] ? '✓' : s.date && i === steps.length - 1 ? houseIcon : i + 1;
     return `<button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${name}${state.checked[s.id] ? ', בוצע' : ''}"><b>${mark}</b>${name}${s.date ? `<small>${shortDate(s.date)}</small>` : ''}</button>`;
   }).join('');
+  if (steps.length > 5) centerStop(path);
   const step = steps[sel];
   document.getElementById('trip-info').textContent = `יום ${sel + 1} מתוך ${steps.length} · ${steps.filter(s => state.checked[s.id]).length} בוצעו`;
   document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
   const btn = document.getElementById('today-btn');
   btn.textContent = state.checked[step.id] ? 'בוצע ✓ (ביטול)' : 'סימון כבוצע';
   btn.classList.toggle('done', !!state.checked[step.id]);
+}
+// גוללים את רצועת הימים כך שהיום הנבחר באמצע, בלי להזיז את העמוד
+function centerStop(path) {
+  const stop = path.querySelector('.selected');
+  if (!stop) return;
+  const a = stop.getBoundingClientRect(), b = path.getBoundingClientRect();
+  path.scrollLeft += a.left + a.width / 2 - (b.left + b.width / 2);
 }
 function pickDay(i) { pickedDay = i; renderBridge(); }
 function toggleToday() { toggleCheck(bridgeNow()[shownDay()].id); }

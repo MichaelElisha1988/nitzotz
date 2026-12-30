@@ -220,3 +220,15 @@ details[open] > :not(summary) { animation: rise .25s ease; }
 .stop small { font-size: .72rem; margin-top: -6px; opacity: .8; }
 .bridge.short::before { display: none; }
 .bridge.short .stop { top: 0 !important; }
+
+/* אייפון: שדה תאריך לא מתכווץ בלי ביטול העיצוב המובנה */
+.trip-dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.trip-dates .date-input { -webkit-appearance: none; appearance: none; display: block; max-width: 100%; height: 44px; text-align: center; }
+.date-input::-webkit-date-and-time-value { margin: 0; text-align: center; }
+
+/* יותר מ-5 ימים: גוללים מהיום הראשון ועד הבית */
+.bridge.scroll { display: flex; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin: 8px -18px 12px; padding: 16px 0 6px; overscroll-behavior-x: contain; }
+.bridge.scroll::before, .bridge.scroll::-webkit-scrollbar { display: none; }
+.bridge.scroll .stop { flex: 0 0 20%; top: 0; scroll-snap-align: center; }
+.bridge.scroll .stop::before { content: ''; position: absolute; top: 22px; right: calc(50% + 26px); width: calc(100% - 52px); height: 2px; background: rgba(255, 201, 163, .45); }
+.bridge.scroll .stop:last-child::before { display: none; }
