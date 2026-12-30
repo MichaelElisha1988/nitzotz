@@ -57,17 +57,15 @@ function renderBridge() {
   const steps = bridgeNow();
   const sel = shownDay();
   const path = document.getElementById('bridge-path');
-  path.classList.toggle('short', steps.length < 5);
-  path.classList.toggle('scroll', steps.length > 5);
-  path.style.gridTemplateColumns = steps.length > 5 ? '' : `repeat(${steps.length}, 1fr)`;
+  path.classList.add('scroll');
   path.innerHTML = steps.map((s, i) => {
     const name = s.date ? weekdayName(s.date) : dayNames[i];
     const mark = state.checked[s.id] ? '✓' : s.date && i === steps.length - 1 ? houseIcon : i + 1;
     return `<button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${name}${state.checked[s.id] ? ', בוצע' : ''}"><b>${mark}</b>${name}${s.date ? `<small>${shortDate(s.date)}</small>` : ''}</button>`;
   }).join('');
-  path.onscroll = steps.length > 5 ? () => bendArch(path) : null;
-  if (steps.length > 5) { centerStop(path); bendArch(path); }
-  else path.scrollLeft = 0;
+  path.onscroll = () => bendArch(path);
+  centerStop(path);
+  bendArch(path);
   const step = steps[sel];
   document.getElementById('trip-info').textContent = `יום ${sel + 1} מתוך ${steps.length} · ${steps.filter(s => state.checked[s.id]).length} בוצעו`;
   document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
