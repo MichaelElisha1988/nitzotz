@@ -21,6 +21,10 @@ const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 function normalizeState(raw) {
   const s = isObject(raw) ? { ...raw } : {};
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s.returnDate)) s.returnDate = nextThursday();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.leaveDate) || s.leaveDate > s.returnDate) {
+    const start = currentWeekStart();
+    s.leaveDate = start < s.returnDate ? start : s.returnDate;
+  }
   if (!isObject(s.checked)) s.checked = {};
   s.customTasks = Array.isArray(s.customTasks) ? s.customTasks.filter(t => isObject(t) && typeof t.text === 'string') : [];
   s.journal = Array.isArray(s.journal) ? s.journal.filter(isObject) : [];

@@ -1,6 +1,60 @@
 // מצב (מרחוק / יחד), מסך היכרות, נעילה בקוד, תזכורת ביומן ומחיקת נתונים
 const isHome = () => state.mode === 'home';
-const bridgeNow = () => (isHome() ? homeBridgeSteps : bridgeSteps);
+const bridgeNow = () => (isHome() ? homeBridgeSteps : tripSteps());
+
+// ---- יציאה וחזרה ----
+const dayDate = s => new Date(s + 'T00:00:00');
+const daysBetween = (a, b) => Math.round((dayDate(b) - dayDate(a)) / 86400000);
+const weekdayName = s => ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'][dayDate(s).getDay()];
+const shortDate = s => `${dayDate(s).getDate()}.${dayDate(s).getMonth() + 1}`;
+const addDays = (s, n) => { const d = dayDate(s); d.setDate(d.getDate() + n); return toDateStr(d); };
+const tripLength = () => daysBetween(state.leaveDate, state.returnDate) + 1;
+
+function tripSteps() {
+  const n = tripLength();
+  let middle = 0, week = 0;
+  return Array.from({ length: n }, (_, i) => {
+    const date = addDays(state.leaveDate, i);
+    let text;
+    if (n === 1) text = tripSingle;
+    else if (i === n - 1) text = tripBack;
+    else if (i === 0) text = tripOpen;
+    else if (i === n - 2) text = tripBefore;
+    else if (i % 7 === 0) text = tripWeekly[week++ % tripWeekly.length];
+    else text = tripMiddle[middle++ % tripMiddle.length];
+    return { id: 't:' + date, date, text: `${weekdayName(date)} ${shortDate(date)}: ${text}` };
+  });
+}
+
+// "חמישי" בהודעות מוחלף לפי יום החזרה בפועל
+function tripText(text) {
+  if (isHome()) return text;
+  const far = daysBetween(toDateStr(new Date()), state.returnDate) > 6;
+  const day = weekdayName(state.returnDate);
+  const span = tripLength() > 8 ? 'התקופה הזאת' : tripLength() <= 2 ? 'היום הזה' : 'השבוע הזה';
+  return text
+    .replace('כשאני חוזר בחמישי', far ? 'כשאני חוזר' : `כשאני חוזר ביום ${day}`)
+    .replace('לחמישי', far ? 'לרגע שאחזור' : `ליום ${day}`)
+    .replace('בחמישי בערב', far ? 'בערב שאחזור' : `ביום ${day} בערב`)
+    .replace('בחמישי בלילה', far ? 'בלילה שאחזור' : `ביום ${day} בלילה`)
+    .replace('בחמישי', far ? 'כשאחזור' : `ביום ${day}`)
+    .replace('השבוע הזה', span);
+}
+
+function updateTrip(changed) {
+  const leaveInput = document.getElementById('leave-date');
+  const returnInput = document.getElementById('return-date');
+  let leave = leaveInput.value, back = returnInput.value;
+  if (!leave || !back) return renderCountdown();
+  if (back < leave) changed === 'leave' ? back = leave : leave = back;
+  if (daysBetween(leave, back) > 180) { showToast('אפשר לתכנן עד חצי שנה'); return renderCountdown(); }
+  state.leaveDate = leave;
+  state.returnDate = back;
+  [...landingSteps].forEach(i => delete state.checked[i.id]);
+  pickedDay = null;
+  saveState();
+  renderAll();
+}
 const landingNow = () => (isHome() ? homeLandingSteps : landingSteps);
 const msgsNow = () => (isHome() ? remoteMsgs.filter(m => !m.away && m.cat !== 'thursday') : remoteMsgs);
 
@@ -9,14 +63,15 @@ const voiceNow = () => (isHome() ? voiceIdeas.filter(v => !v.includes('בשטח'
 function applyMode() {
   const home = isHome();
   const set = (id, text) => { document.getElementById(id).textContent = text; };
-  set('landing-title', home ? 'נחיתה רכה בסוף היום' : 'נחיתה רכה בחמישי');
+  set('landing-title', home ? 'נחיתה רכה בסוף היום' : 'נחיתה רכה בחזרה');
   set('landing-sub', home ? '4 צעדים קטנים לעבור מ"מוד עבודה" ל"מוד זוגי":' : '4 צעדים פשוטים בכניסה הביתה כדי לעבור חלק מ"מוד שטח" ל"מוד זוגי":');
-  set('bridge-summary', home ? 'כל הצעדים של השבוע' : 'כל צעדי הגשר לחמישי');
+  set('bridge-summary', home ? 'כל הצעדים של השבוע' : 'כל התוכנית ליציאה הזאת');
   set('msgs-title', home ? 'הודעות לוואטסאפ' : 'הודעות לוואטסאפ מרחוק');
   set('tab1-label', home ? 'היום' : 'מרחוק');
   set('hero-label', home ? 'השבוע שלכם' : 'החזרה הביתה');
-  set('hero-note', home ? 'בלי לחץ ובלי הפחדות — צעד אחד קטן ביום בונה קרבה.' : 'בלי לחץ ובלי הפחדות — צעד אחד קטן ביום מהשטח כבר בונה את הקרבה לחמישי.');
-  document.getElementById('return-date').hidden = home;
+  set('hero-note', home ? 'בלי לחץ ובלי הפחדות — צעד אחד קטן ביום בונה קרבה.' : 'בלי לחץ ובלי הפחדות — צעד אחד קטן ביום מהשטח כבר בונה קרבה.');
+  document.getElementById('trip-dates').hidden = home;
+  document.getElementById('trip-info').hidden = home;
   set('voice-idea-text', voiceNow()[voiceIdx % voiceNow().length]);
   document.querySelector('[data-thursday]').hidden = home;
   if (home && currentRemoteFilter === 'thursday') currentRemoteFilter = 'all';

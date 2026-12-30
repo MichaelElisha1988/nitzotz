@@ -13,7 +13,7 @@ function rollWeek() {
   if (state.weekStart) {
     [...bridgeSteps, ...landingSteps, ...homeBridgeSteps, ...homeLandingSteps].forEach(i => delete state.checked[i.id]);
   }
-  if (state.returnDate < week) state.returnDate = nextThursday();
+  if (state.returnDate < week) { state.returnDate = nextThursday(); state.leaveDate = week; }
   state.weekStart = week;
   store.save(state);
 }
@@ -45,16 +45,30 @@ let voiceIdx = 0;
 // --- הגשר: ראשון עד חמישי ---
 const dayNames = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי'];
 let pickedDay = null;
-const todayIndex = () => Math.min(new Date().getDay(), 4);
-const shownDay = () => pickedDay ?? todayIndex();
+const todayIndex = () => {
+  if (isHome()) return Math.min(new Date().getDay(), 4);
+  return Math.max(0, Math.min(daysBetween(state.leaveDate, toDateStr(new Date())), tripLength() - 1));
+};
+const shownDay = () => Math.min(pickedDay ?? todayIndex(), bridgeNow().length - 1);
+const houseIcon = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4v-9Zm6 9v-5h4v5"/></svg>';
 
 function renderBridge() {
+  const steps = bridgeNow();
   const sel = shownDay();
-  document.getElementById('bridge-path').innerHTML = bridgeNow().map((s, i) => `
-    <button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${dayNames[i]}${state.checked[s.id] ? ', בוצע' : ''}">
-      <b>${state.checked[s.id] ? '✓' : i === 4 && !isHome() ? '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4v-9Zm6 9v-5h4v5"/></svg>' : i + 1}</b>${dayNames[i]}
-    </button>`).join('');
-  const step = bridgeNow()[sel];
+  // מציגים עד 5 ימים סביב היום שנבחר
+  const first = Math.max(0, Math.min(sel - 2, steps.length - 5));
+  const shown = steps.slice(first, first + 5);
+  const path = document.getElementById('bridge-path');
+  path.classList.toggle('short', shown.length < 5);
+  path.style.gridTemplateColumns = `repeat(${shown.length}, 1fr)`;
+  path.innerHTML = shown.map((s, k) => {
+    const i = first + k;
+    const name = s.date ? weekdayName(s.date) : dayNames[i];
+    const mark = state.checked[s.id] ? '✓' : s.date && i === steps.length - 1 ? houseIcon : i + 1;
+    return `<button class="stop ${state.checked[s.id] ? 'done' : ''} ${i === sel ? 'selected' : ''}" onclick="pickDay(${i})" aria-pressed="${i === sel}" aria-label="${name}${state.checked[s.id] ? ', בוצע' : ''}"><b>${mark}</b>${name}${s.date ? `<small>${shortDate(s.date)}</small>` : ''}</button>`;
+  }).join('');
+  const step = steps[sel];
+  document.getElementById('trip-info').textContent = `יום ${sel + 1} מתוך ${steps.length} · ${steps.filter(s => state.checked[s.id]).length} בוצעו`;
   document.getElementById('today-text').textContent = step.text.replace(/^[^:]+:\s*/, '');
   const btn = document.getElementById('today-btn');
   btn.textContent = state.checked[step.id] ? 'בוצע ✓ (ביטול)' : 'סימון כבוצע';
@@ -63,15 +77,8 @@ function renderBridge() {
 function pickDay(i) { pickedDay = i; renderBridge(); }
 function toggleToday() { toggleCheck(bridgeNow()[shownDay()].id); }
 
-function updateReturnDate() {
-  const value = document.getElementById('return-date').value;
-  if (!value) return renderCountdown();
-  state.returnDate = value;
-  saveState();
-  renderCountdown();
-}
-
 function renderCountdown() {
+  document.getElementById('leave-date').value = state.leaveDate;
   document.getElementById('return-date').value = state.returnDate;
   const now = new Date(); now.setHours(0,0,0,0);
   const target = new Date(state.returnDate + 'T00:00:00');
@@ -118,10 +125,10 @@ function renderRemoteMsgs() {
   more.textContent = showAllMsgs ? 'להציג פחות' : `להציג את כל ${list.length} ההודעות`;
   document.getElementById('remote-msgs-container').innerHTML = (showAllMsgs ? list : list.slice(0, 3)).map(m => `
     <div class="msg-box bubble">
-      <div class="msg-text">${m.text}</div>
+      <div class="msg-text">${tripText(m.text)}</div>
       <div class="msg-actions">
-        <button class="btn btn-soft btn-sm" onclick="copyText('${m.text.replace(/'/g, "\\'")}')">העתק</button>
-        <a class="btn btn-sage btn-sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(m.text)}">שלח בוואטסאפ</a>
+        <button class="btn btn-soft btn-sm" onclick="copyText('${tripText(m.text).replace(/'/g, "\\'")}')">העתק</button>
+        <a class="btn btn-sage btn-sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent(tripText(m.text))}">שלח בוואטסאפ</a>
       </div>
     </div>
   `).join('');
